@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS - Inventory</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header>
+        <div class="logo-section">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+                <rect width="100" height="100" fill="#667eea" rx="10"/>
+                <circle cx="30" cy="30" r="15" fill="white"/>
+                <circle cx="70" cy="30" r="15" fill="white"/>
+                <path d="M 20 50 Q 50 70 80 50" stroke="white" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <rect x="25" y="65" width="50" height="8" fill="white" rx="2"/>
+            </svg>
+            <div class="logo-text">
+                <h1>POS</h1>
+                <p>Point of Sale</p>
+            </div>
+        </div>
+        <nav>
+            <a href="/">🏠 Back to Sales</a>
+            <% if (role === 'superadmin') { %>
+                <a href="/admin/users">👥 Manage Users</a>
+            <% } %>
+        </nav>
+    </header>
+
+    <div class="container">
+        <h2>📦 Add New Product</h2>
+        <form action="/add-product" method="POST" enctype="multipart/form-data">
+            <label>Product Name:</label>
+            <input type="text" name="name" placeholder="e.g., Fresh Tomatoes" required>
+            
+            <label>Category:</label>
+            <select name="category" required>
+                <option value="">-- Select Category --</option>
+                <option value="Vegetables">🥬 Vegetables</option>
+                <option value="Fruits">🍎 Fruits</option>
+                <option value="Dairy">🥛 Dairy</option>
+                <option value="Meat & Poultry">🍖 Meat & Poultry</option>
+                <option value="Bakery">🍞 Bakery</option>
+                <option value="Beverages">🥤 Beverages</option>
+                <option value="Snacks">🍿 Snacks</option>
+                <option value="Household">🧹 Household</option>
+                <option value="Clothing">👕 Clothing</option>
+                <option value="Utensils">🍴 Utensils</option>
+                <option value="Liquor">🍷 Liquor</option>
+                <option value="Tobacco">🚬 Tobacco</option>
+                <option value="Personal Care">🧴 Personal Care</option>
+                <option value="Other">📦 Other</option>
+            </select>
+            
+            <label>Price ($):</label>
+            <input type="number" name="price" placeholder="0.00" step="0.01" required>
+            
+            <label>Initial Stock:</label>
+            <input type="number" name="stock" placeholder="e.g., 100" required>
+            
+            <label>Product Image:</label>
+            <input type="file" name="image" accept="image/*">
+            
+            <button type="submit">➕ Add Product</button>
+        </form>
+
+        <h2 style="margin-top: 40px;">📊 Inventory</h2>
+        
+        <!-- Category Filter -->
+        <div class="filter-section">
+            <label for="categoryFilter"><strong>Filter by Category:</strong></label>
+            <select id="categoryFilter" onchange="filterByCategory(this.value)">
+                <option value="all">🎯 All Categories</option>
+                <% categories.forEach(cat => { %>
+                    <% const catName = (cat && (cat.name || cat.category)) || cat; %>
+                    <option value="<%= catName %>" <%= selectedCategory === catName ? 'selected' : '' %>>
+                        <%= catName %>
+                    </option>
+                <% }) %>
+            </select>
+        </div>
+
+        <% 
+            // Group products by category
+            const groupedProducts = {};
+            products.forEach(p => {
+                const cat = p.category || 'Other';
+                if (!groupedProducts[cat]) {
+                    groupedProducts[cat] = [];
+                }
+                groupedProducts[cat].push(p);
+            });
+        %>
+
+        <!-- Display products by category -->
+        <% Object.keys(groupedProducts).sort().forEach(category => { %>
+            <div class="category-section">
+                <h3 class="category-title"><%= category %></h3>
+                <div class="product-grid">
+                    <% groupedProducts[category].forEach(p => { %>
+                        <div class="product-card">
+                            <img src="/uploads/<%= p.image %>" alt="<%= p.name %>">
+                            <strong><%= p.name %></strong>
+                            <p class="category-badge"><%= p.category || 'Other' %></p>
+                            <p>💰 Price: $<%= p.price %></p>
+                            <p>📊 Stock: <%= p.stock %> units</p>
+                            <% if (role === 'superadmin') { %>
+                                <div style="margin-top:8px; display:flex; gap:8px;">
+                                    <form action="/admin/product/delete" method="POST" onsubmit="return confirm('Delete this product?');">
+                                        <input type="hidden" name="id" value="<%= p.id %>" />
+                                        <button type="submit" style="background:#e74c3c;color:#fff;border:none;padding:6px 8px;border-radius:6px;">Delete</button>
+                                    </form>
+                                    <a href="/admin/product/edit/<%= p.id %>" style="background:#4a90e2;color:#fff;padding:6px 8px;border-radius:6px;text-decoration:none;">Edit</a>
+                                </div>
+                            <% } %>
+                        </div>
+                    <% }) %>
+                </div>
+            </div>
+        <% }) %>
+
+        <% if (products.length === 0) { %>
+            <p style="text-align: center; margin-top: 20px; font-size: 18px;">No products found.</p>
+        <% } %>
+    </div>
+    <footer>
+      <h3>POS System</h3>
+      <p>Fast & Secure Point of Sale Management</p>
+      <div class="footer-info">
+        <div class="footer-info-item">
+          <strong>Version:</strong> 1.0.0
+        </div>
+        <div class="footer-info-item">
+          <strong>Support:</strong> support@pos.local
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 POS System. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <script>
+        function filterByCategory(category) {
+            const url = new URL(window.location.href);
+            if (category === 'all') {
+                url.searchParams.delete('category');
+            } else {
+                url.searchParams.set('category', category);
+            }
+            window.location.href = url.toString();
+        }
+    </script>
+</body>
+</html>

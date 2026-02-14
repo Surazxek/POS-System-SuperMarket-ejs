@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sales Records - POS</title>
+    <link rel="stylesheet" href="/style.css" />
+    <style>
+        .sales-container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+
+        .sales-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .sales-header h2 {
+            color: #2c3e50;
+            margin: 0;
+            font-size: 2em;
+        }
+
+        .filter-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+        }
+
+        .filter-title {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .filter-inputs {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .filter-group label {
+            font-size: 0.9em;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 10px;
+            border: 1px solid #bdc3c7;
+            border-radius: 5px;
+            font-size: 0.95em;
+            min-width: 120px;
+        }
+
+        .filter-group select:focus,
+        .filter-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            border-left: 4px solid #667eea;
+        }
+
+        .summary-card.total {
+            border-left-color: #27ae60;
+        }
+
+        .summary-card.discount {
+            border-left-color: #e74c3c;
+        }
+
+        .summary-card.items {
+            border-left-color: #f39c12;
+        }
+
+        .summary-card.transactions {
+            border-left-color: #9b59b6;
+        }
+
+        .summary-label {
+            color: #7f8c8d;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .summary-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .summary-value.amount {
+            color: #27ae60;
+        }
+
+        .transactions-table {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #dee2e6;
+            color: #555;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .transaction-id {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .cashier-name {
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+        .amount {
+            color: #27ae60;
+            font-weight: 600;
+        }
+
+        .discount-amount {
+            color: #e74c3c;
+        }
+
+        .transaction-date {
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+
+        .items-count {
+            background: #e8f1f9;
+            color: #667eea;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .expand-btn {
+            background: none;
+            border: none;
+            color: #667eea;
+            cursor: pointer;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 3px;
+            transition: all 0.3s;
+        }
+
+        .expand-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .items-detail {
+            display: none;
+            background: #f8f9fa;
+            padding: 15px;
+            margin-top: 10px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+
+        .items-detail.show {
+            display: block;
+        }
+
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #dee2e6;
+            font-size: 0.9em;
+        }
+
+        .item-row:last-child {
+            border-bottom: none;
+        }
+
+        .item-name {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .item-qty {
+            color: #7f8c8d;
+        }
+
+        .item-price {
+            color: #27ae60;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #7f8c8d;
+        }
+
+        .empty-state-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .empty-state h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 12px 25px;
+            background: #95a5a6;
+            color: white;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .back-btn:hover {
+            background: #7f8c8d;
+            transform: translateY(-2px);
+        }
+
+        .export-btn {
+            padding: 12px 25px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-left: 10px;
+        }
+
+        .export-btn:hover {
+            background: #229954;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .sales-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .filter-inputs {
+                flex-direction: column;
+            }
+
+            .filter-group {
+                width: 100%;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            table {
+                font-size: 0.9em;
+            }
+
+            th,
+            td {
+                padding: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-buttons {
+                flex-direction: column;
+            }
+
+            .filter-btn {
+                width: 100%;
+            }
+
+            table {
+                font-size: 0.85em;
+            }
+
+            th,
+            td {
+                padding: 8px;
+            }
+
+            .sales-header h2 {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-section">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+                <rect width="100" height="100" fill="#667eea" rx="10" />
+                <circle cx="30" cy="30" r="15" fill="white" />
+                <circle cx="70" cy="30" r="15" fill="white" />
+                <path d="M 20 50 Q 50 70 80 50" stroke="white" stroke-width="4" fill="none" stroke-linecap="round" />
+                <rect x="25" y="65" width="50" height="8" fill="white" rx="2" />
+            </svg>
+            <div class="logo-text">
+                <h1>POS</h1>
+                <p>Point of Sale</p>
+            </div>
+        </div>
+        <nav>
+            <a href="/">← Dashboard</a>
+        </nav>
+    </header>
+
+    <div class="sales-container">
+        <div class="sales-header">
+            <h2>📊 Sales Records</h2>
+            <button class="export-btn" onclick="printTable()">🖨️ Print Report</button>
+        </div>
+
+        <div class="filter-section">
+            <div class="filter-title">📅 Filter Sales By</div>
+            
+            <div class="filter-buttons">
+                <button class="filter-btn <%= filterType === 'all' ? 'active' : '' %>" onclick="setFilter('all')">All Time</button>
+                <button class="filter-btn <%= filterType === 'year' ? 'active' : '' %>" onclick="setFilter('year')">By Year</button>
+                <button class="filter-btn <%= filterType === 'month' ? 'active' : '' %>" onclick="setFilter('month')">By Month</button>
+                <button class="filter-btn <%= filterType === 'day' ? 'active' : '' %>" onclick="setFilter('day')">By Day</button>
+            </div>
+
+            <form method="GET" id="filterForm" class="filter-inputs">
+                <input type="hidden" name="filterType" id="filterType" value="<%= filterType %>">
+                
+                <div class="filter-group">
+                    <label for="yearSelect">Year</label>
+                    <select id="yearSelect" name="year" onchange="updateMonths()">
+                        <option value="">Select Year</option>
+                        <% years.forEach(y => { %>
+                            <option value="<%= y.year %>" <%= selectedYear == y.year ? 'selected' : '' %>>
+                                <%= y.year %>
+                            </option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <div class="filter-group" id="monthGroup" style="display: none;">
+                    <label for="monthSelect">Month</label>
+                    <select id="monthSelect" name="month" onchange="updateDays()">
+                        <option value="">Select Month</option>
+                    </select>
+                </div>
+
+                <div class="filter-group" id="dayGroup" style="display: none;">
+                    <label for="daySelect">Day</label>
+                    <select id="daySelect" name="day">
+                        <option value="">Select Day</option>
+                    </select>
+                </div>
+
+                <button type="submit" style="padding: 10px 25px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: 600; height: fit-content;">
+                    Apply Filter
+                </button>
+            </form>
+        </div>
+
+        <% if (transactionCount > 0) { %>
+            <div class="summary-grid">
+                <div class="summary-card total">
+                    <div class="summary-label">💰 Total Sales</div>
+                    <div class="summary-value amount">$<%= totalSales.toFixed(2) %></div>
+                </div>
+                <div class="summary-card discount">
+                    <div class="summary-label">🏷️ Total Discount</div>
+                    <div class="summary-value">$<%= totalDiscount.toFixed(2) %></div>
+                </div>
+                <div class="summary-card items">
+                    <div class="summary-label">📦 Total Items Sold</div>
+                    <div class="summary-value"><%= totalItems %></div>
+                </div>
+                <div class="summary-card transactions">
+                    <div class="summary-label">🧾 Transactions</div>
+                    <div class="summary-value"><%= transactionCount %></div>
+                </div>
+            </div>
+
+            <div class="transactions-table">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#ID</th>
+                                <th>Date & Time</th>
+                                <th>Buyer</th>
+                                <th>Cashier</th>
+                                <th>Items</th>
+                                <th>Subtotal</th>
+                                <th>Discount</th>
+                                <th>Total</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% transactions.forEach((tx, index) => { %>
+                                <tr>
+                                    <td><span class="transaction-id">#<%= tx.id %></span></td>
+                                    <td class="transaction-date">
+                                        <%= new Date(tx.transaction_date).toLocaleDateString() %>
+                                        <br>
+                                        <%= new Date(tx.transaction_date).toLocaleTimeString() %>
+                                    </td>
+                                    <td><span style="color: #2c3e50; font-weight: 600;"><%= tx.buyer_name || 'N/A' %></span></td>
+                                    <td><span class="cashier-name"><%= tx.cashier %></span></td>
+                                    <td>
+                                        <span class="items-count">
+                                            <%= tx.items.reduce((sum, item) => sum + item.quantityInCart, 0) %> items
+                                        </span>
+                                    </td>
+                                    <td class="amount">$<%= tx.subtotal.toFixed(2) %></td>
+                                    <td class="discount-amount">-$<%= tx.discount.toFixed(2) %></td>
+                                    <td class="amount"><strong>$<%= tx.final_price.toFixed(2) %></strong></td>
+                                    <td>
+                                        <button class="expand-btn" onclick="toggleDetails(<%= index %>)">View ↓</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="8">
+                                        <div class="items-detail" id="details-<%= index %>">
+                                            <div style="font-weight: 600; margin-bottom: 10px; color: #2c3e50;">Items Purchased:</div>
+                                            <% tx.items.forEach(item => { %>
+                                                <div class="item-row">
+                                                    <span class="item-name"><%= item.name %></span>
+                                                    <span class="item-qty"><%= item.quantityInCart %> x $<%= item.price.toFixed(2) %></span>
+                                                    <span class="item-price">$<%= item.subtotal.toFixed(2) %></span>
+                                                </div>
+                                            <% }) %>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        <% } else { %>
+            <div class="empty-state">
+                <div class="empty-state-icon">📭</div>
+                <h3>No Sales Records Found</h3>
+                <p>Try adjusting your filter to see sales data.</p>
+            </div>
+        <% } %>
+
+        <a href="/" class="back-btn">← Back to Dashboard</a>
+    </div>
+
+    <footer>
+        <h3>POS System</h3>
+        <p>Fast & Secure Point of Sale Management</p>
+        <div class="footer-info">
+            <div class="footer-info-item">
+                <strong>Version:</strong> 2.0.0
+            </div>
+            <div class="footer-info-item">
+                <strong>Support:</strong> support@pos.local
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 POS System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        const monthNames = {
+            '01': 'January', '02': 'February', '03': 'March', '04': 'April',
+            '05': 'May', '06': 'June', '07': 'July', '08': 'August',
+            '09': 'September', '10': 'October', '11': 'November', '12': 'December'
+        };
+
+        function setFilter(type) {
+            document.getElementById('filterType').value = type;
+            document.getElementById('monthGroup').style.display = type === 'month' || type === 'day' ? 'flex' : 'none';
+            document.getElementById('dayGroup').style.display = type === 'day' ? 'flex' : 'none';
+            
+            if (type === 'all') {
+                document.getElementById('filterForm').submit();
+            }
+        }
+
+        function updateMonths() {
+            const year = document.getElementById('yearSelect').value;
+            const monthSelect = document.getElementById('monthSelect');
+            monthSelect.innerHTML = '<option value="">Select Month</option>';
+
+            if (year) {
+                fetch(`/api/months?year=${year}`)
+                    .then(r => r.json())
+                    .then(months => {
+                        months.forEach(m => {
+                            const option = document.createElement('option');
+                            option.value = m.month;
+                            option.text = monthNames[m.month];
+                            monthSelect.appendChild(option);
+                        });
+                    });
+            }
+        }
+
+        function updateDays() {
+            const year = document.getElementById('yearSelect').value;
+            const month = document.getElementById('monthSelect').value;
+            const daySelect = document.getElementById('daySelect');
+            daySelect.innerHTML = '<option value="">Select Day</option>';
+
+            if (year && month) {
+                fetch(`/api/days?year=${year}&month=${month}`)
+                    .then(r => r.json())
+                    .then(days => {
+                        days.forEach(d => {
+                            const option = document.createElement('option');
+                            option.value = d.day;
+                            option.text = d.day;
+                            daySelect.appendChild(option);
+                        });
+                    });
+            }
+        }
+
+        function toggleDetails(index) {
+            const detail = document.getElementById(`details-${index}`);
+            detail.classList.toggle('show');
+        }
+
+        function printTable() {
+            window.print();
+        }
+
+        // Initialize filter groups visibility on page load
+        const filterType = '<%= filterType %>';
+        if (filterType === 'month' || filterType === 'day') {
+            document.getElementById('monthGroup').style.display = 'flex';
+        }
+        if (filterType === 'day') {
+            document.getElementById('dayGroup').style.display = 'flex';
+        }
+
+        // Populate months if year is selected
+        if ('<%= selectedYear %>') {
+            updateMonths();
+            if ('<%= selectedMonth %>') {
+                document.getElementById('monthSelect').value = '<%= selectedMonth %>';
+                updateDays();
+                if ('<%= selectedDay %>') {
+                    document.getElementById('daySelect').value = '<%= selectedDay %>';
+                }
+            }
+        }
+    </script>
+</body>
+</html>

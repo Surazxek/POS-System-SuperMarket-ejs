@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS - Sales Dashboard</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header>
+        <div class="logo-section">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+                <rect width="100" height="100" fill="#667eea" rx="10"/>
+                <circle cx="30" cy="30" r="15" fill="white"/>
+                <circle cx="70" cy="30" r="15" fill="white"/>
+                <path d="M 20 50 Q 50 70 80 50" stroke="white" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <rect x="25" y="65" width="50" height="8" fill="white" rx="2"/>
+            </svg>
+            <div class="logo-text">
+                <h1>POS</h1>
+                <p>Point of Sale</p>
+            </div>
+        </div>
+        <nav>
+            <a href="/inventory">📦 Inventory</a>
+            <% if (role === 'superadmin') { %>
+                <a href="/sales-records">📊 Sales Records</a>
+                <a href="/admin/users">👥 Manage Users</a>
+            <% } %>
+            <a href="/logout">🚪 Logout</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="dashboard-header">
+            <h2>Welcome, <%= user %>! 👋</h2>
+            <p class="user-info">📊 Sales Dashboard | <%= new Date().toLocaleDateString() %></p>
+        </div>
+
+        <% if (cart && cart.length > 0) { %>
+            <div style="background: #fff3cd; border: 1px solid #ffc107; border-radius: 8px; padding: 15px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <strong>🛒 Cart Items: <%= cart.length %></strong>
+                </div>
+                <a href="/cart" style="background: #ffc107; color: black; padding: 10px 20px; border-radius: 5px; text-decoration: none; font-weight: 600;">View Cart →</a>
+            </div>
+        <% } %>
+
+        <form action="/add-to-cart" method="POST">
+            <label>Select Product:</label>
+            <select name="product_id">
+                <option value="">-- Choose a product --</option>
+                <% products.forEach(p => { %>
+                    <option value="<%= p.id %>"><%= p.name %> - $<%= p.price %> (Stock: <%= p.stock %>)</option>
+                <% }) %>
+            </select>
+            <label>Quantity:</label>
+            <input type="number" name="quantity" value="1" min="1" placeholder="Quantity">
+            <button type="submit">➕ Add to Cart</button>
+        </form>
+
+        <h2>📦 Available Products</h2>
+        <div class="product-grid">
+            <% products.forEach(p => { %>
+                <div class="product-card">
+                    <img src="/uploads/<%= p.image %>" alt="<%= p.name %>">
+                    <strong><%= p.name %></strong>
+                    <p>💰 Price: $<%= p.price %></p>
+                    <p>📊 Stock: <%= p.stock %> units</p>
+                </div>
+            <% }) %>
+        </div>
+    </div>
+
+    <footer>
+      <h3>POS System</h3>
+      <p>Fast & Secure Point of Sale Management</p>
+      <div class="footer-info">
+        <div class="footer-info-item">
+          <strong>Version:</strong> 2.0.0
+        </div>
+        <div class="footer-info-item">
+          <strong>Support:</strong> support@pos.local
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 POS System. All rights reserved.</p>
+      </div>
+    </footer>
+</body>
+</html>

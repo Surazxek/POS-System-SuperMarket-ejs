@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="50" height="50">
+  <rect width="100" height="100" fill="#667eea" rx="10"/>
+  <circle cx="30" cy="30" r="15" fill="white"/>
+  <circle cx="70" cy="30" r="15" fill="white"/>
+  <path d="M 20 50 Q 50 70 80 50" stroke="white" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <rect x="25" y="65" width="50" height="8" fill="white" rx="2"/>
+  <text x="50" y="92" font-family="Arial" font-size="8" fill="white" text-anchor="middle" font-weight="bold">POS</text>
+</svg>

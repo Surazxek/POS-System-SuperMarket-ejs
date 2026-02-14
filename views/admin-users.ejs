@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin - Users</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="/">← Back to Dashboard</a>
+    </nav>
+  </header>
+  <div class="container">
+    <h2>User Management</h2>
+
+    <h3>Create User</h3>
+    <form action="/admin/users/create" method="POST">
+      <input type="text" name="username" placeholder="Username" required />
+      <input type="password" name="password" placeholder="Password" required />
+      <select name="role">
+        <option value="cashier">cashier</option>
+        <option value="admin">admin</option>
+        <option value="superadmin">superadmin</option>
+      </select>
+      <button type="submit">Create</button>
+    </form>
+
+    <h3 style="margin-top:24px;">Existing Users</h3>
+    <table style="width:100%; border-collapse:collapse;">
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Role</th>
+          <th>Change Password</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% users.forEach(function(u){ %>
+          <tr>
+            <td><%= u.username %></td>
+            <td><%= u.role %></td>
+            <td>
+              <form action="/admin/users/change-password" method="POST" style="display:flex; gap:8px;">
+                <input type="hidden" name="id" value="<%= u.id %>" />
+                <input type="password" name="password" placeholder="New password" required />
+                <button type="submit">Set</button>
+              </form>
+            </td>
+            <td>
+              <% if (u.username !== 'superadmin' && u.username !== user) { %>
+                <form action="/admin/users/delete" method="POST" onsubmit="return confirm('Delete this user?');">
+                  <input type="hidden" name="id" value="<%= u.id %>" />
+                  <button type="submit" style="background:#e74c3c;color:#fff;border:none;padding:6px 8px;border-radius:6px;">Delete</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>
